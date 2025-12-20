@@ -1,14 +1,15 @@
-# Spring Boot Hibernate DAO
+# Spring Boot Hibernate DAO с Flyway миграциями
 
-Приложение для работы с базой данных через Hibernate в Spring Boot.
+Приложение для работы с базой данных через Hibernate и Flyway в Spring Boot.
 
 ## Задание
-Реализация DAO-слоя для таблицы пользователей (PERSONS) с использованием Hibernate.
+Дополнительная задача: адаптация приложения для совместной работы Hibernate и Flyway миграций.
 
 ## Технологии
 - Java 17
 - Spring Boot 3.2.5
 - Hibernate/JPA
+- Flyway 9.22.3
 - PostgreSQL 15
 - Docker Compose
 
@@ -20,7 +21,10 @@ hibernate-dao/
 │ ├── repository/ # Репозиторий PersonRepository
 │ └── controller/ # REST-контроллер PersonController
 ├── src/main/resources/
-│ └── application.yml
+│ ├── migrations/ # SQL-миграции Flyway
+│ │ ├── V1__Create_persons_table.sql
+│ │ └── V2__Insert_test_data.sql
+│ └── application.yaml
 ├── docker-compose.yml
 └── pom.xml
 ```
@@ -32,21 +36,35 @@ hibernate-dao/
    docker-compose up -d
    ```
 2. **Запустите приложение:**
+
 ```bash
 ./mvnw spring-boot:run
 ```
-Или через IDE (класс HibernateDaoApplication).
+Или через IDE (класс **HibernateDaoApplication**).
 
-## Использование
-**Основной endpoint**
+## Миграции Flyway
+### Существующие миграции:
+1. **V1__Create_persons_table.sql** — создание таблицы ```persons```
+
+2. **V2__Insert_test_data.sql** — добавление 5 тестовых записей
+
+### Поведение при запуске:
+- **Первый запуск:** Flyway создаёт таблицу ```flyway_schema_history```, выполняет миграции V1 и V2
+
+- **Последующие запуски:** Flyway проверяет, что миграции уже выполнены, и пропускает их
+
+### Проверка выполненных миграций:
+```bash
+docker exec -it persons-dao-db psql -U postgres -d persons_db -c "SELECT * FROM flyway_schema_history;"
 ```
+### Использование
+#### Основной endpoint
+```text
 GET /persons/by-city?city={название_города}
 ```
-**Пример:**
+#### Пример: ``` http://localhost:8080/persons/by-city?city=Moscow```
 
-http://localhost:8080/persons/by-city?city=Moscow
-
-**Пример ответа**
+#### Пример ответа
 ```json
 [
 {
@@ -59,8 +77,26 @@ http://localhost:8080/persons/by-city?city=Moscow
 ]
 ```
 ## Конфигурация
-- **База данных:** PostgreSQL на порту 5432
+- База данных: PostgreSQL на порту 5432
 
-- **Приложение:** Spring Boot на порту 8080
+- Приложение: Spring Boot на порту 8080
 
-- **Автоматическое создание таблиц:** включено (ddl-auto: update)
+- Flyway: автоматическое управление миграциями
+
+- Hibernate: только валидация схемы (```ddl-auto: validate```)
+
+## Добавление новых миграций
+1. Создайте файл в ```src/main/resources/migrations/```
+
+2. Имя файла: ```V3__Описание_миграции.sql``` (номер последовательный)
+
+3. Перезапустите приложение
+
+## Особенности реализации
+- Flyway управляет структурой БД и тестовыми данными
+
+- Hibernate Entity соответствует созданной Flyway таблице
+
+- DataInitializer удалён (данные добавляются через SQL-миграции)
+
+- При перезапуске данные сохраняются
