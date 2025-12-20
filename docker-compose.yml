@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: persons-dao-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: persons_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - persons_dao_data:/var/lib/postgresql/data
+volumes:
+  persons_dao_data:
