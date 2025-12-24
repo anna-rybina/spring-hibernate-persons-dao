@@ -18,16 +18,18 @@ public class PersonController {
 
     @GetMapping("/by-city")
     public List<Person> getPersonsByCity(@RequestParam("city") String city) {
-        return personRepository.getPersonsByCity(city);
+        return personRepository.findByCityOfLiving(city);
     }
 
-    @PostMapping
-    public Person createPerson(@RequestBody Person person) {
-        return personRepository.save(person);
+    @GetMapping("/younger-than")
+    public List<Person> getPersonsYoungerThan(@RequestParam("age") Integer age) {
+        return personRepository.findByAgeLessThanOrderByAgeAsc(age);
     }
 
-    @GetMapping
-    public List<Person> getAllPersons() {
-        return personRepository.findAll();
+    @GetMapping("/by-name-surname")
+    public Person getPersonByNameAndSurname(
+            @RequestParam("name") String name,
+            @RequestParam("surname") String surname) {
+        return personRepository.findByNameAndSurname(name, surname).orElse(null);
     }
 }

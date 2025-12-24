@@ -14,20 +14,14 @@ public class DataInitializer {
     @Bean
     public CommandLineRunner initData(PersonRepository personRepository) {
         return args -> {
-            // Проверяем, есть ли уже данные
-            List<Person> existingPersons = personRepository.findAll();
-
-            if (existingPersons.isEmpty()) {
-                // ТОЛЬКО если таблица пуста - добавляем данные
-                personRepository.save(new Person("Иван", "Иванов", 25, "+79111234567", "Moscow"));
-                personRepository.save(new Person("Петр", "Петров", 30, "+79217654321", "Moscow"));
-                personRepository.save(new Person("Анна", "Сидорова", 22, "+79319876543", "SPb"));
-                personRepository.save(new Person("Мария", "Смирнова", 35, "+79411223344", "Moscow"));
-                personRepository.save(new Person("Алексей", "Кузнецов", 28, "+79515556677", "Kazan"));
-
-                System.out.println("Тестовые данные добавлены в базу");
-            } else {
-                System.out.println("Данные уже существуют (" + existingPersons.size() + " записей), пропускаем инициализацию");
+            if (personRepository.findAll().isEmpty()) {
+                personRepository.saveAll(List.of(
+                        new Person("Иван", "Иванов", 25, "+79111234567", "Moscow"),
+                        new Person("Петр", "Петров", 30, "+79217654321", "Moscow"),
+                        new Person("Анна", "Сидорова", 22, "+79319876543", "SPb"),
+                        new Person("Мария", "Смирнова", 35, "+79411223344", "Moscow"),
+                        new Person("Алексей", "Кузнецов", 28, "+79515556677", "Kazan")
+                ));
             }
         };
     }

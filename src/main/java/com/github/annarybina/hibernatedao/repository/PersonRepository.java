@@ -1,37 +1,22 @@
 package com.github.annarybina.hibernatedao.repository;
 
 import com.github.annarybina.hibernatedao.entity.Person;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.TypedQuery;
+import com.github.annarybina.hibernatedao.entity.PersonId;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
-public class PersonRepository {
+public interface PersonRepository extends JpaRepository<Person, PersonId> {
 
-    @PersistenceContext
-    private EntityManager entityManager;
+    List<Person> findByCityOfLiving(String city);
 
-    public List<Person> getPersonsByCity(String city) {
-        String jpql = "SELECT p FROM Person p WHERE p.cityOfLiving = :city";
-        TypedQuery<Person> query = entityManager.createQuery(jpql, Person.class);
-        query.setParameter("city", city);
-        return query.getResultList();
-    }
+    List<Person> findByAgeLessThanOrderByAgeAsc(Integer age);
 
-    @Transactional
-    public Person save(Person person) {
-        entityManager.persist(person);
-        return person;
-    }
-
-    @Transactional(readOnly = true)
-    public List<Person> findAll() {
-        String jpql = "SELECT p FROM Person p";
-        TypedQuery<Person> query = entityManager.createQuery(jpql, Person.class);
-        return query.getResultList();
-    }
+    @Query("SELECT p FROM Person p WHERE p.name = :name AND p.surname = :surname")
+    Optional<Person> findByNameAndSurname(@Param("name") String name, @Param("surname") String surname);
 }

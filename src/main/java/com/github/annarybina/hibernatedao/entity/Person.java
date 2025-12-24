@@ -25,7 +25,6 @@ public class Person {
     @Column(name = "city_of_living", length = 255)
     private String cityOfLiving;
 
-    // Конструкторы
     public Person() {}
 
     public Person(String name, String surname, Integer age,
@@ -37,7 +36,6 @@ public class Person {
         this.cityOfLiving = cityOfLiving;
     }
 
-    // Геттеры и сеттеры
     public String getName() {
         return name;
     }
