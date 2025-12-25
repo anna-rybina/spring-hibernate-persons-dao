@@ -13,10 +13,13 @@ import java.util.Optional;
 @Repository
 public interface PersonRepository extends JpaRepository<Person, PersonId> {
 
-    List<Person> findByCityOfLiving(String city);
+    @Query("SELECT p FROM Person p WHERE p.cityOfLiving = :city")
+    List<Person> findByCity(@Param("city") String city);
 
-    List<Person> findByAgeLessThanOrderByAgeAsc(Integer age);
+    @Query("SELECT p FROM Person p WHERE p.age < :age ORDER BY p.age ASC")
+    List<Person> findPersonsYoungerThan(@Param("age") Integer age);
 
     @Query("SELECT p FROM Person p WHERE p.name = :name AND p.surname = :surname")
-    Optional<Person> findByNameAndSurname(@Param("name") String name, @Param("surname") String surname);
+    Optional<Person> findByNameAndSurname(@Param("name") String name,
+                                          @Param("surname") String surname);
 }

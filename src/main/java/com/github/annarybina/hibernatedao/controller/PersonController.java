@@ -18,12 +18,12 @@ public class PersonController {
 
     @GetMapping("/by-city")
     public List<Person> getPersonsByCity(@RequestParam("city") String city) {
-        return personRepository.findByCityOfLiving(city);
+        return personRepository.findByCity(city);
     }
 
     @GetMapping("/younger-than")
     public List<Person> getPersonsYoungerThan(@RequestParam("age") Integer age) {
-        return personRepository.findByAgeLessThanOrderByAgeAsc(age);
+        return personRepository.findPersonsYoungerThan(age);
     }
 
     @GetMapping("/by-name-surname")

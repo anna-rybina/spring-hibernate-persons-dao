@@ -1,8 +1,8 @@
-# JPA Repository DAO
+# JPA Repository DAO с @Query
 
-Проект демонстрирует реализацию слоя DAO с использованием Spring Data JPA Repositories.
+Проект демонстрирует реализацию слоя DAO с использованием Spring Data JPA Repositories и JPQL запросов через аннотацию @Query.
 Это переработанная версия предыдущего проекта "Слой DAO c Hibernate",
-где EntityManager заменен на Spring Data JPA.
+где EntityManager заменен на Spring Data JPA, а все запросы явно описаны на JPQL.
 
 ## Основные методы API
 ```
